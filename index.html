@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GeoSupreme - 195カ国の現代地球を舞台とした地政学シミュレーションゲーム">
+  <title>GeoSupreme — 地政学シミュレーション</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- ============================================================
+       TITLE SCREEN
+       ============================================================ -->
+  <div id="title-screen">
+    <div class="title-globe"></div>
+    <h1 class="title-text">GEOSUPREME</h1>
+    <p class="title-subtitle">地政学シミュレーション</p>
+
+    <!-- 地域フィルタータブ -->
+    <div class="region-tabs">
+      <button class="region-tab active" data-region="ALL">🌍 全て</button>
+      <button class="region-tab" data-region="EA">🏯 東アジア</button>
+      <button class="region-tab" data-region="SEA">🌴 東南アジア</button>
+      <button class="region-tab" data-region="SA">🕌 南アジア</button>
+      <button class="region-tab" data-region="CA">🏔️ 中央アジア</button>
+      <button class="region-tab" data-region="ME">🛢️ 中東</button>
+      <button class="region-tab" data-region="EU">🏰 ヨーロッパ</button>
+      <button class="region-tab" data-region="EE">🏛️ 東欧</button>
+      <button class="region-tab" data-region="NA">🗽 北米</button>
+      <button class="region-tab" data-region="LA">🌎 中南米</button>
+      <button class="region-tab" data-region="AF">🌍 アフリカ</button>
+      <button class="region-tab" data-region="OC">🏝️ オセアニア</button>
+    </div>
+
+    <!-- 検索 -->
+    <div class="search-bar">
+      <input type="text" id="country-search" placeholder="🔍 国名で検索..." autocomplete="off">
+      <span id="country-count" class="country-count">195カ国</span>
+    </div>
+
+    <!-- 選択中の国情報 -->
+    <div id="selected-country-info" class="selected-info">国を選択してください</div>
+
+    <!-- 国選択グリッド -->
+    <div class="country-select-grid">
+      <!-- JS で動的生成 -->
+    </div>
+
+    <button id="btn-start" class="btn-start" disabled>ゲーム開始</button>
+    <button id="btn-spectate" class="btn-start"
+      style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);margin-left:12px">👁️ 観戦モード</button>
+  </div>
+
+  <!-- ============================================================
+       GAME CONTAINER
+       ============================================================ -->
+  <div id="game-container">
+    <header class="header">
+      <div class="header-left">
+        <div class="header-logo">GEOSUPREME</div>
+        <div class="player-info" id="player-info">
+          <span class="flag">🌍</span>
+          <span class="name">---</span>
+        </div>
+        <div class="header-stats">
+          <div class="stat-item">
+            <div>
+              <div class="label">GDP</div>
+              <div class="value" id="stat-gdp">---</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div>
+              <div class="label">支持率</div>
+              <div class="value" id="stat-dar">---</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div>
+              <div class="label">国庫</div>
+              <div class="value" id="stat-treasury">---</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div>
+              <div class="label">軍事力</div>
+              <div class="value" id="stat-military">---</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="turn-info">
+          <span class="turn-label">ターン</span>
+          <span class="turn-number" id="turn-number">2025年1月 (T0)</span>
+        </div>
+        <div class="speed-control">
+          <button class="speed-btn active" data-speed="0">⏸</button>
+          <button class="speed-btn" data-speed="1">▶</button>
+          <button class="speed-btn" data-speed="2">▶▶</button>
+          <button class="speed-btn" data-speed="3">▶▶▶</button>
+        </div>
+        <button id="btn-next-turn" class="btn-next-turn">次のターン ▸</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="economy">💰 経済</button>
+        <button class="sidebar-tab" data-tab="market">📈 市場</button>
+        <button class="sidebar-tab" data-tab="diplomacy">🌐 外交</button>
+        <button class="sidebar-tab" data-tab="military">⚔️ 軍事</button>
+        <button class="sidebar-tab" data-tab="research">🔬 研究</button>
+      </div>
+      <div class="sidebar-content">
+        <div class="panel active" id="panel-economy"></div>
+        <div class="panel" id="panel-market"></div>
+        <div class="panel" id="panel-diplomacy"></div>
+        <div class="panel" id="panel-military"></div>
+        <div class="panel" id="panel-research"></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div id="world-map"></div>
+    </main>
+
+    <footer class="footer" id="event-footer">
+      <div class="event-item" style="color:var(--text-muted)">イベントなし</div>
+    </footer>
+  </div>
+
+  <!-- DIPLOMACY MODAL -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-target-name">🌍 国名</div>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
